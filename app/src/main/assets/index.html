@@ -293,7 +293,6 @@ nav button.on{color:var(--tx)}
   <div class="sub" style="text-align:center;margin-bottom:14px">Most updates install instantly, with no download needed.</div>
   <div class="setrow"><span class="l">Version</span><span class="r" id="setVer"></span></div>
   <button class="setrow" data-act="pickLangs"><span class="l">My languages</span><span class="r" id="langState"></span></button>
-  <button class="setrow" data-act="pickFullApp"><span class="l">Open full songs in</span><span class="r" id="fullAppState">Ask every time</span></button>
   <button class="setrow" data-act="shareApp"><span class="l">Share Tarang with friends</span><span class="r">›</span></button>
   <button class="setrow" data-act="toggleAuto"><span class="l">Autoplay similar songs</span><span class="r" id="autoState">On</span></button>
   <button class="setrow" data-act="clearCache"><span class="l">Refresh music lists</span><span class="r">Clear saved lists</span></button>
@@ -366,7 +365,7 @@ nav button.on{color:var(--tx)}
 
 <script>
 "use strict";
-const UI_VERSION = 7;
+const UI_VERSION = 8;
 /* ================= helpers ================= */
 const $ = id => document.getElementById(id);
 const AUD = "https://api.audius.co/v1";
@@ -1100,7 +1099,7 @@ const FILM = {
 };
 let myLangs = load("myLangs", null);
 let filmLang = (myLangs && myLangs[0]) || "malayalam";
-let fullApp = load("fullApp", "");
+let fullApp = "brave";
 let nfSeq = 0; const nfWait = {};
 window.__nf = (id, ok, body) => { const w = nfWait[id]; if (!w) return; delete nfWait[id]; ok ? w.res(body) : w.rej(new Error("native fetch failed")); };
 function nativeText(url){ return new Promise((res, rej) => { const id = "n"+(++nfSeq); nfWait[id] = {res, rej}; nat("fetchText", url, id); setTimeout(()=>{ if (nfWait[id]){ delete nfWait[id]; rej(new Error("timeout")); } }, 15000); }); }
@@ -1217,31 +1216,22 @@ async function loadFilmRadio(){
 }
 /* full-song handoff */
 const APPS = {
-  ytm:{name:"YouTube Music", color:"#FF0000", ic:"▶", url:q=>`https://music.youtube.com/search?q=${encodeURIComponent(q)}`},
-  saavn:{name:"JioSaavn", color:"#2BC5B4", ic:"J", url:q=>`https://www.jiosaavn.com/search/song/${encodeURIComponent(q)}`},
-  spotify:{name:"Spotify", color:"#1DB954", ic:"S", url:q=>`https://open.spotify.com/search/${encodeURIComponent(q)}`},
-  brave:{name:"Brave (blocks ads)", color:"#FB542B", ic:"B", pkg:"com.brave.browser", url:q=>`https://music.youtube.com/search?q=${encodeURIComponent(q)}`},
-  yt:{name:"YouTube", color:"#CC0000", ic:"▷", url:q=>`https://www.youtube.com/results?search_query=${encodeURIComponent(q)}`},
-  apple:{name:"Apple Music", color:"#FA2D48", ic:"♪", url:(q,t)=> t && t.view ? t.view : `https://music.apple.com/in/search?term=${encodeURIComponent(q)}`}
+  brave:{name:"Brave", color:"#FB542B", ic:"B", pkg:"com.brave.browser", url:q=>`https://music.youtube.com/search?q=${encodeURIComponent(q)}`}
 };
 let filmCur = null;
 const filmQuery = t => [t.title, t.movie || t.artist].filter(Boolean).join(" ");
 function filmSheet(t){
   filmCur = t;
-  if (fullApp && APPS[fullApp] && !sheetOpen()){ /* still show sheet so preview is possible; preferred app is highlighted first */ }
-  const order = fullApp && APPS[fullApp] ? [fullApp, ...Object.keys(APPS).filter(k=>k!==fullApp)] : Object.keys(APPS);
   openSheet(`<div class="fsheet">
     <div class="art big">${artHTML(t).replace(/^<div class="art">|<\/div>$/g,"")}</div>
     <h3>${esc(t.title)}</h3>
     <div class="s2">${esc(t.movie ? t.movie+" · " : "")}${esc(t.artist)}${t.year?" · "+t.year:""}</div>
-    <div class="sub" style="margin:0 0 8px;font-weight:700;color:var(--tx)">Play full song free in:</div>
-    ${order.map(k=>`<button class="appbtn press ${k===fullApp?"pref":""}" data-act="fOpen" data-app="${k}"><span class="dot" style="background:${APPS[k].color}">${APPS[k].ic}</span>${APPS[k].name}${k===fullApp?'<span class="sub" style="margin-left:auto">Your default</span>':""}</button>`).join("")}
-    <div class="btns" style="margin-top:12px">
+    <button class="appbtn press pref" data-act="fOpen" data-app="brave" style="justify-content:center;font-size:16px"><span class="dot" style="background:#FB542B">B</span>Play full song in Brave</button>
+    <div class="btns" style="margin-top:6px;justify-content:center">
       ${t.url ? `<button class="btn sec press" data-act="fPreview">▶ 30-sec preview here</button>` : ""}
       ${t.colId ? `<button class="btn sec press" data-act="fMovie">All songs from ${t.movie ? "this film" : "this album"}</button>` : ""}
     </div>
-    ${fullApp ? "" : `<div class="sub" style="text-align:center">Tip: set a default app in Settings → “Open full songs in”.</div>`}
-    <div class="sub" style="text-align:center;margin-top:8px">Brave: turn on Settings → Media → Background play. Screen-off play may not always work.</div>
+    <div class="sub" style="text-align:center;margin-top:8px">First time: in Brave turn on Settings → Media → Background play.</div>
   </div>`);
 }
 function openFull_(app, t){
@@ -1281,7 +1271,7 @@ function shareText(text){
 function shareApp(){ shareText(`🎵 Tarang – free music app: new Malayalam, Tamil, Hindi & English film songs, live radio and free full songs, with no subscription.\n\nDownload for Android: ${APK_LINK}`); }
 function shareTrack(t){
   if (!t) return;
-  const link = t.src==="film" ? APPS.ytm.url(filmQuery(t)) : (t.src==="radio" ? "" : "");
+  const link = t.src==="film" ? APPS.brave.url(filmQuery(t)) : (t.src==="radio" ? "" : "");
   shareText(`🎵 ${t.title}${t.movie?" ("+t.movie+")":""} – ${t.artist||""}\n${link ? link+"\n" : ""}\nListen on Tarang: ${APK_LINK}`);
 }
 
