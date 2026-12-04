@@ -231,9 +231,10 @@ nav button.on{color:var(--tx)}
       <div class="grid" id="browse"></div>
     </div>
     <div id="sRes" style="display:none">
-      <div id="sFilmWrap"><h2>Film &amp; popular songs <span class="sub" style="font-weight:500">· preview + full song</span></h2><div class="list" id="sFilm"></div></div>
+
       <div id="sArtistsWrap"><h2>Artists</h2><div class="row" id="sArtists"></div></div>
-      <h2>Songs</h2><div class="list" id="sSongs"></div>
+      <h2>Full songs <span class="sub" style="font-weight:500">· play here</span></h2><div class="list" id="sSongs"></div>
+      <div id="sFilmWrap"><h2>Film &amp; popular songs <span class="sub" style="font-weight:500">· preview here, full song in Brave</span></h2><div class="list" id="sFilm"></div></div>
       <div id="sAlbumsWrap"><h2>Albums &amp; concerts</h2><div class="row" id="sAlbums"></div></div>
       <h2>Radio stations</h2><div class="list" id="sRadio"></div>
     </div>
@@ -365,7 +366,7 @@ nav button.on{color:var(--tx)}
 
 <script>
 "use strict";
-const UI_VERSION = 8;
+const UI_VERSION = 9;
 /* ================= helpers ================= */
 const $ = id => document.getElementById(id);
 const AUD = "https://api.audius.co/v1";
@@ -1226,13 +1227,30 @@ function filmSheet(t){
     <div class="art big">${artHTML(t).replace(/^<div class="art">|<\/div>$/g,"")}</div>
     <h3>${esc(t.title)}</h3>
     <div class="s2">${esc(t.movie ? t.movie+" · " : "")}${esc(t.artist)}${t.year?" · "+t.year:""}</div>
-    <button class="appbtn press pref" data-act="fOpen" data-app="brave" style="justify-content:center;font-size:16px"><span class="dot" style="background:#FB542B">B</span>Play full song in Brave</button>
+    <div id="fsLocal"><div class="sub" style="margin-bottom:6px;font-weight:700;color:var(--tx)">Full song in Tarang</div><div class="skel" style="height:56px"></div></div>
+    <button class="appbtn press" data-act="fOpen" data-app="brave"><span class="dot" style="background:#FB542B">B</span>Play in Brave (YouTube Music)</button>
     <div class="btns" style="margin-top:6px;justify-content:center">
-      ${t.url ? `<button class="btn sec press" data-act="fPreview">▶ 30-sec preview here</button>` : ""}
+      ${t.url ? `<button class="btn sec press" data-act="fPreview">▶ 30-sec preview</button>` : ""}
       ${t.colId ? `<button class="btn sec press" data-act="fMovie">All songs from ${t.movie ? "this film" : "this album"}</button>` : ""}
     </div>
-    <div class="sub" style="text-align:center;margin-top:8px">First time: in Brave turn on Settings → Media → Background play.</div>
   </div>`);
+  findFreeVersion(t).then(m => {
+    const el = $("fsLocal"); if (!el || filmCur !== t) return;
+    if (!m.length){ el.innerHTML = `<div class="sub" style="margin:0 0 10px;text-align:center">No free full version found in Tarang — use Brave below.</div>`; return; }
+    el.innerHTML = `<div class="sub" style="margin-bottom:2px;font-weight:700;color:var(--tx)">Full song in Tarang</div><div class="list" id="fsList"></div><div style="height:8px"></div>`;
+    renderList($("fsList"), m);
+  }).catch(()=>{ const el = $("fsLocal"); if (el) el.innerHTML = ""; });
+}
+async function findFreeVersion(t){
+  const q = t.title;
+  const toks = qTokens(q);
+  if (!toks.length) return [];
+  const cand = await fuzzySongs(`${q} ${t.artist||""}`.trim()).catch(()=>[]);
+  const more = cand.length < 5 ? await fuzzySongs(q).catch(()=>[]) : [];
+  const seen = new Set();
+  return [...cand, ...more].filter(x => !seen.has(x.id) && seen.add(x.id))
+    .map(x => ({x, s: fuzzyScore(q, toks, x.title, "", 0)}))
+    .filter(o => o.s >= 1.0).sort((a,b)=>b.s-a.s).slice(0, 3).map(o=>o.x);
 }
 function openFull_(app, t){
   if (!t || !APPS[app]) return;

@@ -1,5 +1,5 @@
 {
-  "ui": 8,
+  "ui": 9,
   "apk": 5,
-  "notes": "Full songs now open only in Brave."
+  "notes": "Full songs that play inside Tarang now come first; Brave is the backup option."
 }
