@@ -366,7 +366,7 @@ nav button.on{color:var(--tx)}
 
 <script>
 "use strict";
-const UI_VERSION = 6;
+const UI_VERSION = 7;
 /* ================= helpers ================= */
 const $ = id => document.getElementById(id);
 const AUD = "https://api.audius.co/v1";
@@ -1220,6 +1220,7 @@ const APPS = {
   ytm:{name:"YouTube Music", color:"#FF0000", ic:"▶", url:q=>`https://music.youtube.com/search?q=${encodeURIComponent(q)}`},
   saavn:{name:"JioSaavn", color:"#2BC5B4", ic:"J", url:q=>`https://www.jiosaavn.com/search/song/${encodeURIComponent(q)}`},
   spotify:{name:"Spotify", color:"#1DB954", ic:"S", url:q=>`https://open.spotify.com/search/${encodeURIComponent(q)}`},
+  brave:{name:"Brave (blocks ads)", color:"#FB542B", ic:"B", pkg:"com.brave.browser", url:q=>`https://music.youtube.com/search?q=${encodeURIComponent(q)}`},
   yt:{name:"YouTube", color:"#CC0000", ic:"▷", url:q=>`https://www.youtube.com/results?search_query=${encodeURIComponent(q)}`},
   apple:{name:"Apple Music", color:"#FA2D48", ic:"♪", url:(q,t)=> t && t.view ? t.view : `https://music.apple.com/in/search?term=${encodeURIComponent(q)}`}
 };
@@ -1240,12 +1241,18 @@ function filmSheet(t){
       ${t.colId ? `<button class="btn sec press" data-act="fMovie">All songs from ${t.movie ? "this film" : "this album"}</button>` : ""}
     </div>
     ${fullApp ? "" : `<div class="sub" style="text-align:center">Tip: set a default app in Settings → “Open full songs in”.</div>`}
+    <div class="sub" style="text-align:center;margin-top:8px">Brave: turn on Settings → Media → Background play. Screen-off play may not always work.</div>
   </div>`);
 }
 function openFull_(app, t){
   if (!t || !APPS[app]) return;
   const url = APPS[app].url(filmQuery(t), t);
   addRecent(t);
+  if (APPS[app].pkg){
+    if (N && N.openInApp){ nat("openInApp", url, APPS[app].pkg); closeSheet(); }
+    else toast("Install the latest app update to open Brave");
+    return;
+  }
   if (N && N.openUrl){ nat("openUrl", url); closeSheet(); }
   else toast("Install the latest app update to open other apps");
 }

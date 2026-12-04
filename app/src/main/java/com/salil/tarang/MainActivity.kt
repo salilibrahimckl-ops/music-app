@@ -585,6 +585,20 @@ class MainActivity : ComponentActivity() {
         @JavascriptInterface
         fun openUrl(url: String) { handler.post { openExternal(url) } }
 
+        /** Open a link in a specific app (e.g. Brave). If it isn't installed, open its Play Store page. */
+        @JavascriptInterface
+        fun openInApp(url: String, pkg: String) {
+            handler.post {
+                try {
+                    startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).setPackage(pkg)
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                } catch (e: Exception) {
+                    js("window.toast && toast('Install it from Play Store, then try again')")
+                    openExternal("https://play.google.com/store/apps/details?id=$pkg")
+                }
+            }
+        }
+
         @JavascriptInterface
         fun share(text: String) {
             handler.post {
