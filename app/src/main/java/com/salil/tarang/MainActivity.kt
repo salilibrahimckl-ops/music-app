@@ -137,6 +137,13 @@ class MainActivity : ComponentActivity() {
                 request: WebResourceRequest
             ): WebResourceResponse? = loader.shouldInterceptRequest(request.url)
 
+            override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
+                val u = request.url
+                if (u.host == "appassets.androidplatform.net") return false
+                openExternal(u.toString())
+                return true
+            }
+
             override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
                 // Screen engine crashed: rebuild it instead of crashing the whole app.
                 if (view == web) handler.post { buildWebView() }
@@ -175,6 +182,14 @@ class MainActivity : ComponentActivity() {
         } else {
             loadedUiVersion = bundled
             w.loadUrl("$HOST/assets/index.html")
+        }
+    }
+
+    private fun openExternal(url: String) {
+        try {
+            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        } catch (e: Exception) {
+            js("window.toast && toast('No app found to open this')")
         }
     }
 
@@ -565,6 +580,34 @@ class MainActivity : ComponentActivity() {
             val s = prefs.getString("lastCrash", "") ?: ""
             if (s.isNotEmpty()) prefs.edit().remove("lastCrash").apply()
             return s
+        }
+
+        @JavascriptInterface
+        fun openUrl(url: String) { handler.post { openExternal(url) } }
+
+        @JavascriptInterface
+        fun share(text: String) {
+            handler.post {
+                try {
+                    val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
+                    startActivity(Intent.createChooser(send, "Share via"))
+                } catch (e: Exception) { }
+            }
+        }
+
+        /** Fetch text natively (no browser CORS limits). Result goes to JS callback. */
+        @JavascriptInterface
+        fun fetchText(url: String, cb: String) {
+            Thread {
+                val safeCb = cb.replace(Regex("[^A-Za-z0-9_]"), "")
+                try {
+                    val bytes = download(url) ?: ByteArray(0)
+                    val body = JSONObject.quote(String(bytes))
+                    js("window.__nf && __nf('$safeCb', true, $body)")
+                } catch (e: Exception) {
+                    js("window.__nf && __nf('$safeCb', false, null)")
+                }
+            }.start()
         }
 
         @JavascriptInterface

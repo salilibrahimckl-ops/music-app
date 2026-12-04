@@ -164,6 +164,14 @@ nav button.on{color:var(--tx)}
 .menu button span{width:24px;text-align:center;font-size:18px}
 .sheetin{width:100%;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;font-size:16px;outline:0;margin-bottom:12px}
 .mtrack{display:flex;align-items:center;gap:12px;margin-bottom:8px}.mtrack .art{width:48px;height:48px;border-radius:6px}
+.badgeP{font-size:9.5px;font-weight:800;color:#111;background:#FFD54F;padding:1px 5px;border-radius:4px;margin-right:6px;vertical-align:1px}
+.fsheet .big{width:150px;height:150px;border-radius:12px;margin:0 auto 12px}
+.fsheet h3{text-align:center;margin-bottom:2px}
+.fsheet .s2{text-align:center;color:var(--mut);font-size:13.5px;margin-bottom:16px}
+.appbtn{display:flex;align-items:center;gap:12px;width:100%;padding:13px 14px;border-radius:12px;background:var(--card);margin-bottom:8px;font-weight:700;font-size:15px;text-align:left}
+.appbtn .dot{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px;font-weight:800;flex:none}
+.appbtn.pref{outline:2px solid var(--ac)}
+.film .card .a{color:#CBC3E3}
 #toast{position:fixed;left:50%;bottom:140px;transform:translateX(-50%);background:#fff;color:#111;padding:10px 16px;border-radius:20px;font-size:13px;font-weight:600;opacity:0;transition:opacity .2s;z-index:40;pointer-events:none;max-width:90vw;text-align:center}
 #toast.on{opacity:1}
 
@@ -179,12 +187,22 @@ nav button.on{color:var(--tx)}
   <section class="view on" id="v-home">
     <div class="head">
       <h1 id="greet">Hello</h1>
+      <div style="display:flex">
+      <button class="ib" data-act="shareApp" aria-label="Share app"><svg viewBox="0 0 24 24"><path d="M18 16a3 3 0 0 0-2.4 1.2l-6.7-3.4a3 3 0 0 0 0-1.6l6.7-3.4A3 3 0 1 0 15 7l-6.7 3.4a3 3 0 1 0 0 3.2L15 17a3 3 0 1 0 3-1z"/></svg></button>
       <button class="ib" data-act="settings" aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.4 7.4 0 0 0-1.7-1L15 3h-4l-.4 2.9a7.4 7.4 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.4 7.4 0 0 0 1.7 1L11 21h4l.4-2.9a7.4 7.4 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg></button>
+      </div>
     </div>
+    <div class="chips" id="langPick" style="margin-bottom:4px"></div>
+    <div id="filmRows"></div>
+    <h2>Trending in India <span class="sub" style="font-weight:500">· Top charts</span></h2>
+    <div class="row" id="indiaRow"></div>
+    <h2>Film music radio <span class="sub" style="font-weight:500">· Live, full songs</span></h2>
+    <div class="row" id="filmRadioRow"></div>
     <div id="recentWrap" style="display:none">
       <h2 style="margin-top:4px">Jump back in</h2>
       <div class="row" id="recentRow"></div>
     </div>
+    <div style="margin:30px 0 4px;padding-top:14px;border-top:1px solid var(--line)"><div style="font-size:20px;font-weight:800">Free full songs</div><div class="sub">Independent artists · plays fully inside Tarang, even with screen off</div></div>
     <h2>Trending this week</h2>
     <div class="row" id="trendRow"></div>
     <h2>Discover free music <span class="sub" style="font-weight:500">· Jamendo &amp; more</span></h2>
@@ -213,6 +231,7 @@ nav button.on{color:var(--tx)}
       <div class="grid" id="browse"></div>
     </div>
     <div id="sRes" style="display:none">
+      <div id="sFilmWrap"><h2>Film &amp; popular songs <span class="sub" style="font-weight:500">· preview + full song</span></h2><div class="list" id="sFilm"></div></div>
       <div id="sArtistsWrap"><h2>Artists</h2><div class="row" id="sArtists"></div></div>
       <h2>Songs</h2><div class="list" id="sSongs"></div>
       <div id="sAlbumsWrap"><h2>Albums &amp; concerts</h2><div class="row" id="sAlbums"></div></div>
@@ -249,6 +268,10 @@ nav button.on{color:var(--tx)}
     <div class="head" style="margin:20px 0 4px"><h2 style="margin:0">Playlists</h2><button class="btn sec press" data-act="newPl" style="padding:8px 14px;font-size:13px">＋ New</button></div>
     <div id="plList"></div>
     <div style="height:14px"></div>
+    <button class="lib press" data-act="shareApp">
+      <div class="art"><div class="ph" style="background:linear-gradient(135deg,#25D366,#128C7E)">↗</div></div>
+      <div><div style="font-weight:700">Share Tarang</div><div class="sub">Send the app to friends &amp; family</div></div>
+    </button>
     <button class="lib press" data-act="settings">
       <div class="art"><div class="ph" style="background:linear-gradient(135deg,#555,#333)">⚙</div></div>
       <div><div style="font-weight:700">Settings &amp; Update</div><div class="sub" id="verLine">Check for updates</div></div>
@@ -269,6 +292,9 @@ nav button.on{color:var(--tx)}
   <button class="btn" style="width:100%;margin:10px 0 6px;padding:15px" data-act="checkUpdate">⟳ Check for updates</button>
   <div class="sub" style="text-align:center;margin-bottom:14px">Most updates install instantly, with no download needed.</div>
   <div class="setrow"><span class="l">Version</span><span class="r" id="setVer"></span></div>
+  <button class="setrow" data-act="pickLangs"><span class="l">My languages</span><span class="r" id="langState"></span></button>
+  <button class="setrow" data-act="pickFullApp"><span class="l">Open full songs in</span><span class="r" id="fullAppState">Ask every time</span></button>
+  <button class="setrow" data-act="shareApp"><span class="l">Share Tarang with friends</span><span class="r">›</span></button>
   <button class="setrow" data-act="toggleAuto"><span class="l">Autoplay similar songs</span><span class="r" id="autoState">On</span></button>
   <button class="setrow" data-act="clearCache"><span class="l">Refresh music lists</span><span class="r">Clear saved lists</span></button>
   <button class="setrow" data-act="clearRecent"><span class="l">Clear recently played</span><span class="r">›</span></button>
@@ -340,7 +366,7 @@ nav button.on{color:var(--tx)}
 
 <script>
 "use strict";
-const UI_VERSION = 5;
+const UI_VERSION = 6;
 /* ================= helpers ================= */
 const $ = id => document.getElementById(id);
 const AUD = "https://api.audius.co/v1";
@@ -409,7 +435,7 @@ function fromStation(s){
     tags:String(s.tags||"").split(",").map(x=>x.trim()).filter(Boolean).slice(0,5), lang:String(s.language||"").split(",")[0], country:s.countrycode||"" };
 }
 const slim = t => { const o = {id:t.id,title:t.title,artist:t.artist,art:t.art,url:t.url,src:t.src,dur:t.dur||0};
-  for (const k of ["bitrate","codec","uid","genre","mood","tags","year","ident","lang","country","creator"]) if (t[k] && (!Array.isArray(t[k]) || t[k].length)) o[k] = t[k];
+  for (const k of ["bitrate","codec","uid","genre","mood","tags","year","ident","lang","country","creator","movie","colId","view","flang"]) if (t[k] && (!Array.isArray(t[k]) || t[k].length)) o[k] = t[k];
   return o; };
 
 let liked    = load("liked", []);
@@ -429,7 +455,7 @@ function artHTML(t){
 }
 const isLiked = id => liked.some(x=>x.id===id) || stations.some(x=>x.id===id);
 const SRC_LABEL = {jamendo:"Jamendo", ccmixter:"ccMixter", wikimedia_audio:"Wikimedia", archive:"Archive"};
-const badge = t => t.src==="radio" ? '<span class="live">LIVE</span>' : (t.src==="local" ? '<span class="hq">FILE</span>' : (SRC_LABEL[t.src] ? `<span class="srcT">${SRC_LABEL[t.src]}</span>` : ""));
+const badge = t => t.src==="film" ? `<span class="badgeP">FILM</span>${t.movie?esc(t.movie)+" · ":""}` : t.src==="radio" ? '<span class="live">LIVE</span>' : (t.src==="local" ? '<span class="hq">FILE</span>' : (SRC_LABEL[t.src] ? `<span class="srcT">${SRC_LABEL[t.src]}</span>` : ""));
 
 function renderList(el, tracks, opts={}){
   if (!tracks.length){ el.innerHTML = `<div class="empty">${opts.empty || "Nothing here yet."}</div>`; return; }
@@ -542,6 +568,7 @@ function renderPlayer(full){
   $("mT").textContent = title; $("fT").textContent = title; $("fA").textContent = artist;
   setArt($("mArt"), art, title); setArt($("fArt"), art, title);
   updateLikeBtns();
+  if (t.src === "film"){ $("fSrc").textContent = "30-sec preview"; $("fQual").innerHTML = `<button class="btn press" data-act="mFullCur" style="padding:10px 18px">▶ Play full song</button>`; return; }
   $("fSrc").textContent = live ? "Live radio" : (t.src==="local" ? "From your phone" : "Now playing");
   $("fQual").textContent = live ? (t.codec ? `${t.codec}${t.bitrate?" · "+t.bitrate+" kbps":""}` : "Live stream") :
     (t.src==="local" ? "Original file quality" : "Best available stream quality");
@@ -632,7 +659,19 @@ document.addEventListener("click", e => {
   const a = el.dataset.act;
   const item = () => { const l = lists.get(el.dataset.k); return l ? l[+el.dataset.i] : null; };
   switch(a){
-    case "play": { const l = lists.get(el.dataset.k); if (l) playTracks(l, +el.dataset.i); break; }
+    case "play": { const l = lists.get(el.dataset.k); if (!l) break; const t = l[+el.dataset.i]; if (t && t.src==="film") filmSheet(t); else playTracks(l, +el.dataset.i); break; }
+    case "shareApp": shareApp(); break;
+    case "shareTrack": shareTrack(menuTrack); closeSheet(); break;
+    case "fPreview": closeSheet(); playTracks([filmCur], 0); break;
+    case "fOpen": openFull_(el.dataset.app, filmCur); break;
+    case "fAlways": fullApp = el.dataset.app; save("fullApp", fullApp); openFull_(fullApp, filmCur); break;
+    case "fMovie": closeSheet(); openMovie(filmCur); break;
+    case "lang1": filmLang = el.dataset.l; renderLangPick(); break;
+    case "pickLangs": langSheet(false); break;
+    case "togLang": { const l = el.dataset.l; myLangs = myLangs.includes(l) ? myLangs.filter(x=>x!==l) : [...myLangs, l]; el.classList.toggle("on"); break; }
+    case "saveLangs": if (!myLangs.length) myLangs = ["malayalam"]; save("myLangs", myLangs); closeSheet(); loadHomeFilm(); renderLangState(); break;
+    case "pickFullApp": fullAppSheet(); break;
+    case "setFullApp": fullApp = el.dataset.app; save("fullApp", fullApp); renderLangState(); closeSheet(); toast(fullApp ? "Saved" : "Will ask every time"); break;
     case "like": { const t = item(); if (t) setLike(t, !isLiked(t.id)); break; }
     case "likeCur": { const t = currentTrack(); if (t) setLike(t, !isLiked(t.id)); break; }
     case "toggle": state.playing = !state.playing; renderPlayer(false); nat("toggle"); break;
@@ -665,6 +704,8 @@ document.addEventListener("click", e => {
     case "more": { const t = item(); if (t) trackMenu(t, el.dataset.pl); break; }
     case "curMore": { const t = currentTrack(); if (t) trackMenu(t, ""); break; }
     case "curAddPl": { const t = currentTrack(); if (t) addToPlaylistSheet(t); break; }
+    case "mFull": filmSheet(menuTrack); break;
+    case "mFullCur": { const t = currentTrack(); if (t) filmSheet(t); break; }
     case "mPlayNext": queueAdd(menuTrack, true); closeSheet(); break;
     case "mQueue": queueAdd(menuTrack, false); closeSheet(); break;
     case "mAddPl": addToPlaylistSheet(menuTrack); break;
@@ -684,7 +725,7 @@ document.addEventListener("click", e => {
     case "plDelete": deletePlaylistSheet(el.dataset.pl); break;
     case "plDeleteYes": deletePlaylist(el.dataset.pl); closeSheet(); break;
     case "saveRename": renamePlaylist(el.dataset.pl); break;
-    case "recPlay": { const l = lists.get(el.dataset.k); if (l) { if (el.dataset.mode==="next") queueAdd(l[+el.dataset.i], true); else playTracks(l, +el.dataset.i); } break; }
+    case "recPlay": { const l = lists.get(el.dataset.k); if (l) { const t = l[+el.dataset.i]; if (t && t.src==="film") filmSheet(t); else playTracks(l, +el.dataset.i); } break; }
     case "qRemove": nat("removeAt", +el.dataset.i); queue.splice(+el.dataset.i,1); renderQueue(); break;
     case "toggleAuto": autoplayOn = !autoplayOn; save("autoplay", autoplayOn); $("autoState").textContent = autoplayOn?"On":"Off"; toast(autoplayOn?"Autoplay on":"Autoplay off"); break;
     case "album": openAlbum(el.dataset.ident, el.dataset.name); break;
@@ -936,11 +977,14 @@ function doSearch(){
   const q = $("q").value.trim();
   const active = q.length >= 2;
   $("sBrowse").style.display = active ? "none" : ""; $("sRes").style.display = active ? "" : "none";
+  $("q").placeholder = "Songs, films, artists, radio";
   if (!active) return;
   const my = ++searchSeq;
   skelList($("sSongs"), 5); skelList($("sRadio"), 3); skelRow($("sArtists"), 3); $("sArtistsWrap").style.display = "";
   fuzzySongs(q).then(d=>{ if(my===searchSeq){ renderList($("sSongs"), d, {empty:"No songs found. Try fewer or different words."}); if (d.length) rememberSearchSoon(q); } })
     .catch(()=>{ if(my===searchSeq) $("sSongs").innerHTML='<div class="empty">Song search failed. Check internet.</div>'; });
+  skelList($("sFilm"), 4); $("sFilmWrap").style.display = "";
+  filmSearch(q).then(d=>{ if(my===searchSeq){ if (d.length) renderList($("sFilm"), d); else $("sFilmWrap").style.display="none"; } }).catch(()=>{ if(my===searchSeq) $("sFilmWrap").style.display="none"; });
   skelRow($("sAlbums"), 3); $("sAlbumsWrap").style.display = "";
   fuzzyAlbums(q).then(a=>{ if(my===searchSeq){ if (a.length) albumCards($("sAlbums"), a); else $("sAlbumsWrap").style.display="none"; } }).catch(()=>{ if(my===searchSeq) $("sAlbumsWrap").style.display="none"; });
   fuzzyArtists(q).then(u=>{ if(my===searchSeq) artistCards($("sArtists"), u); }).catch(()=>{ if(my===searchSeq) $("sArtistsWrap").style.display="none"; });
@@ -1009,7 +1053,7 @@ window.onLocalFiles = function(files){
 
 /* ================= settings & updates ================= */
 function versionText(){ return `App ${nat("appVersion") || "?"} · Screens ${UI_VERSION}`; }
-function openSettings(){ $("setVer").textContent = versionText(); $("autoState").textContent = autoplayOn?"On":"Off"; openPage("setPage"); }
+function openSettings(){ $("setVer").textContent = versionText(); $("autoState").textContent = autoplayOn?"On":"Off"; renderLangState(); openPage("setPage"); }
 let bannerAction = null;
 function showBanner(text, action){ $("bannerTxt").textContent = text; bannerAction = () => { $("banner").classList.remove("on"); action(); }; $("banner").classList.add("on"); }
 function manualUpdate(){
@@ -1045,6 +1089,193 @@ function checkCrash(){
   if (c && c.length > 10){
     openSheet(`<h3>Sorry, Tarang closed last time</h3><p>Copy this report and send it to Claude so it can be fixed.</p><pre id="crashTxt">${esc(c)}</pre><button class="btn" style="width:100%" data-act="copyCrash">Copy report</button>`);
   }
+}
+
+/* ================= film songs (Apple charts + search, full song via official apps) ================= */
+const FILM = {
+  malayalam:{label:"Malayalam", genres:["malayalam"], terms:["malayalam film songs","malayalam movie","malayalam"]},
+  tamil:{label:"Tamil", genres:["tamil"], terms:["tamil film songs","tamil movie","tamil"]},
+  hindi:{label:"Hindi", genres:["bollywood","hindi","indian pop"], terms:["bollywood","hindi film songs","hindi movie"]},
+  english:{label:"English", genres:null, rss:"us"}
+};
+let myLangs = load("myLangs", null);
+let filmLang = (myLangs && myLangs[0]) || "malayalam";
+let fullApp = load("fullApp", "");
+let nfSeq = 0; const nfWait = {};
+window.__nf = (id, ok, body) => { const w = nfWait[id]; if (!w) return; delete nfWait[id]; ok ? w.res(body) : w.rej(new Error("native fetch failed")); };
+function nativeText(url){ return new Promise((res, rej) => { const id = "n"+(++nfSeq); nfWait[id] = {res, rej}; nat("fetchText", url, id); setTimeout(()=>{ if (nfWait[id]){ delete nfWait[id]; rej(new Error("timeout")); } }, 15000); }); }
+async function getJSONAny(url){
+  try { return await getJSON(url, 12000); }
+  catch(e){ if (N && N.fetchText) return JSON.parse(await nativeText(url)); throw e; }
+}
+function cleanMovie(c){ return String(c||"").replace(/\s*[\(\[][^\)\]]*(soundtrack|motion picture|original|ost)[^\)\]]*[\)\]]/ig,"").replace(/\s*-\s*(single|ep)$/i,"").trim(); }
+function fromItunes(r, flang){
+  let title = r.trackName || "", movie = "";
+  const m = title.match(/\s*[\(\[]\s*from\s+["“]?([^"”\)\]]+)["”]?\s*[\)\]]/i);
+  if (m){ movie = m[1].trim(); title = title.replace(m[0], "").trim(); }
+  if (!movie && /soundtrack|motion picture/i.test(r.collectionName||"")) movie = cleanMovie(r.collectionName);
+  const yr = String(r.releaseDate||"").slice(0,4);
+  return { id:"it:"+r.trackId, title, artist:r.artistName||"", movie, year:yr, rel:r.releaseDate||"",
+    art:(r.artworkUrl100||"").replace(/100x100bb/,"600x600bb"), url:r.previewUrl||"", src:"film", dur:30000,
+    colId:r.collectionId||"", view:r.trackViewUrl||"", genre:r.primaryGenreName||"", flang:flang||"" };
+}
+function langOf(r){ const g = (r.primaryGenreName||"").toLowerCase();
+  for (const k of ["malayalam","tamil","hindi"]) if (FILM[k].genres.some(x=>g.includes(x))) return k; return ""; }
+async function itunesSearch(term, limit=50){
+  const j = await getJSONAny(`https://itunes.apple.com/search?term=${encodeURIComponent(term)}&country=IN&media=music&entity=song&limit=${limit}`);
+  return j.results || [];
+}
+async function filmLatest(lang){
+  return cached("film:"+lang, 360, async () => {
+    const F = FILM[lang];
+    if (F.rss){
+      const feed = await getJSONAny(`https://rss.marketingtools.apple.com/api/v2/${F.rss}/music/most-played/50/songs.json`);
+      const ids = ((feed.feed||{}).results||[]).map(x=>x.id).slice(0,50);
+      if (!ids.length) return [];
+      const lk = await getJSONAny(`https://itunes.apple.com/lookup?id=${ids.join(",")}&country=US&entity=song`);
+      return (lk.results||[]).filter(r=>r.kind==="song" && r.previewUrl).map(r=>fromItunes(r, lang));
+    }
+    const all = (await Promise.all(F.terms.map(t => itunesSearch(t, 100).catch(()=>[])))).flat();
+    const seen = new Set(), out = [];
+    for (const r of all){
+      if (!r.trackId || seen.has(r.trackId) || !r.previewUrl) continue;
+      const g = (r.primaryGenreName||"").toLowerCase();
+      if (!F.genres.some(x=>g.includes(x))) continue;
+      seen.add(r.trackId); out.push(fromItunes(r, lang));
+    }
+    out.sort((a,b)=> String(b.rel).localeCompare(String(a.rel)));
+    return out.slice(0, 60);
+  });
+}
+async function indiaTop(){
+  return cached("indiaTop", 360, async () => {
+    const feed = await getJSONAny(`https://rss.marketingtools.apple.com/api/v2/in/music/most-played/50/songs.json`);
+    const ids = ((feed.feed||{}).results||[]).map(x=>x.id).slice(0,50);
+    if (!ids.length) return [];
+    const lk = await getJSONAny(`https://itunes.apple.com/lookup?id=${ids.join(",")}&country=IN&entity=song`);
+    const byId = new Map((lk.results||[]).filter(r=>r.kind==="song").map(r=>[String(r.trackId), r]));
+    return ids.map(id=>byId.get(String(id))).filter(r=>r && r.previewUrl).map(r=>fromItunes(r, langOf(r)));
+  });
+}
+async function filmSearch(q){
+  const toks = qTokens(q);
+  const res = await itunesSearch(toks.join(" ") || q, 40).catch(()=>[]);
+  return res.filter(r=>r.previewUrl && r.kind==="song")
+    .map(r=>({t:fromItunes(r, langOf(r)), s:fuzzyScore(q, toks, r.trackName, (r.artistName||"")+" "+(r.collectionName||""), 0) + (langOf(r) && myLangsOrAll().includes(langOf(r)) ? 0.15 : 0)}))
+    .filter(x=>x.s > 0.3).sort((a,b)=>b.s-a.s).slice(0, 25).map(x=>x.t);
+}
+async function movieTracks(t){
+  if (!t.colId) return [];
+  const j = await getJSONAny(`https://itunes.apple.com/lookup?id=${t.colId}&entity=song&country=IN`);
+  return (j.results||[]).filter(r=>r.kind==="song" && r.previewUrl).map(r=>fromItunes(r, t.flang));
+}
+async function openMovie(t){
+  libOpen = null;
+  $("libTitle").textContent = t.movie || t.artist || "Album"; $("libBtns").innerHTML = ""; skelList($("libList"), 6);
+  if (openPageId !== "libPage") openPage("libPage");
+  try { const d = await movieTracks(t); renderList($("libList"), d, {empty:"No songs found."}); }
+  catch(e){ $("libList").innerHTML = '<div class="empty">Couldn\'t load this film.</div>'; }
+}
+const myLangsOrAll = () => (myLangs && myLangs.length) ? myLangs : ["malayalam","tamil","hindi","english"];
+function renderLangPick(){
+  const L = myLangsOrAll();
+  $("langPick").innerHTML = L.map(l=>`<button class="chip ${l===filmLang?"on":""}" data-act="lang1" data-l="${l}">${FILM[l].label}</button>`).join("")
+    + `<button class="chip" data-act="pickLangs">＋ Languages</button>`;
+  // scroll to that row
+  const row = $("film-"+filmLang); if (row) row.scrollIntoView({behavior:"smooth", block:"start"});
+}
+function loadHomeFilm(){
+  const L = myLangsOrAll();
+  if (!L.includes(filmLang)) filmLang = L[0];
+  $("filmRows").innerHTML = L.map(l=>`<div class="film" id="film-${l}"><h2>New ${FILM[l].label} ${l==="english"?"hits":"film songs"}</h2><div class="row" id="fr-${l}"></div></div>`).join("");
+  $("langPick").innerHTML = L.map(l=>`<button class="chip ${l===filmLang?"on":""}" data-act="lang1" data-l="${l}">${FILM[l].label}</button>`).join("") + `<button class="chip" data-act="pickLangs">＋ Languages</button>`;
+  L.forEach(async l => {
+    const el = $("fr-"+l); skelRow(el);
+    try { renderFilmRow(el, await filmLatest(l)); }
+    catch(e){ el.innerHTML = `<div class="empty" style="width:100%">Couldn't load. Check internet.</div>`; }
+  });
+  (async () => { const el = $("indiaRow"); skelRow(el); try { renderFilmRow(el, await indiaTop()); } catch(e){ el.innerHTML = '<div class="empty" style="width:100%">Couldn\'t load.</div>'; } })();
+  loadFilmRadio();
+}
+function renderFilmRow(el, tracks){
+  if (!tracks.length){ el.innerHTML = '<div class="empty" style="width:100%">Nothing new right now.</div>'; return; }
+  const k = regList(tracks);
+  el.innerHTML = tracks.slice(0, 30).map((t,i)=>`<div class="card press" data-act="play" data-k="${k}" data-i="${i}">${artHTML(t)}<div class="t">${esc(t.title)}</div><div class="a">${esc(t.movie || t.artist)}${t.year?" · "+t.year:""}</div></div>`).join("");
+}
+async function loadFilmRadio(){
+  const el = $("filmRadioRow"); skelRow(el);
+  const L = myLangsOrAll();
+  try {
+    const per = await Promise.all(L.map(l => cached("fradio:"+l, 720, async () =>
+      (await rb(l==="english" ? `stations/search?tag=top%2040&hidebroken=true&order=clickcount&reverse=true&limit=8`
+        : `stations/search?language=${l}&hidebroken=true&order=clickcount&reverse=true&limit=8`)).filter(s=>s.url_resolved||s.url).map(fromStation)).catch(()=>[])));
+    const d = mix(...per);
+    if (!d.length){ el.innerHTML = '<div class="empty" style="width:100%">No stations right now.</div>'; return; }
+    const k = regList(d);
+    el.innerHTML = d.map((t,i)=>`<div class="card press" data-act="play" data-k="${k}" data-i="${i}">${artHTML(t)}<div class="t"><span class="live">LIVE</span>${esc(t.title)}</div><div class="a">${esc(t.lang||t.artist)}</div></div>`).join("");
+  } catch(e){ el.innerHTML = '<div class="empty" style="width:100%">Couldn\'t load stations.</div>'; }
+}
+/* full-song handoff */
+const APPS = {
+  ytm:{name:"YouTube Music", color:"#FF0000", ic:"▶", url:q=>`https://music.youtube.com/search?q=${encodeURIComponent(q)}`},
+  saavn:{name:"JioSaavn", color:"#2BC5B4", ic:"J", url:q=>`https://www.jiosaavn.com/search/song/${encodeURIComponent(q)}`},
+  spotify:{name:"Spotify", color:"#1DB954", ic:"S", url:q=>`https://open.spotify.com/search/${encodeURIComponent(q)}`},
+  yt:{name:"YouTube", color:"#CC0000", ic:"▷", url:q=>`https://www.youtube.com/results?search_query=${encodeURIComponent(q)}`},
+  apple:{name:"Apple Music", color:"#FA2D48", ic:"♪", url:(q,t)=> t && t.view ? t.view : `https://music.apple.com/in/search?term=${encodeURIComponent(q)}`}
+};
+let filmCur = null;
+const filmQuery = t => [t.title, t.movie || t.artist].filter(Boolean).join(" ");
+function filmSheet(t){
+  filmCur = t;
+  if (fullApp && APPS[fullApp] && !sheetOpen()){ /* still show sheet so preview is possible; preferred app is highlighted first */ }
+  const order = fullApp && APPS[fullApp] ? [fullApp, ...Object.keys(APPS).filter(k=>k!==fullApp)] : Object.keys(APPS);
+  openSheet(`<div class="fsheet">
+    <div class="art big">${artHTML(t).replace(/^<div class="art">|<\/div>$/g,"")}</div>
+    <h3>${esc(t.title)}</h3>
+    <div class="s2">${esc(t.movie ? t.movie+" · " : "")}${esc(t.artist)}${t.year?" · "+t.year:""}</div>
+    <div class="sub" style="margin:0 0 8px;font-weight:700;color:var(--tx)">Play full song free in:</div>
+    ${order.map(k=>`<button class="appbtn press ${k===fullApp?"pref":""}" data-act="fOpen" data-app="${k}"><span class="dot" style="background:${APPS[k].color}">${APPS[k].ic}</span>${APPS[k].name}${k===fullApp?'<span class="sub" style="margin-left:auto">Your default</span>':""}</button>`).join("")}
+    <div class="btns" style="margin-top:12px">
+      ${t.url ? `<button class="btn sec press" data-act="fPreview">▶ 30-sec preview here</button>` : ""}
+      ${t.colId ? `<button class="btn sec press" data-act="fMovie">All songs from ${t.movie ? "this film" : "this album"}</button>` : ""}
+    </div>
+    ${fullApp ? "" : `<div class="sub" style="text-align:center">Tip: set a default app in Settings → “Open full songs in”.</div>`}
+  </div>`);
+}
+function openFull_(app, t){
+  if (!t || !APPS[app]) return;
+  const url = APPS[app].url(filmQuery(t), t);
+  addRecent(t);
+  if (N && N.openUrl){ nat("openUrl", url); closeSheet(); }
+  else toast("Install the latest app update to open other apps");
+}
+function fullAppSheet(){
+  openSheet(`<h3>Open full songs in</h3><p>Pick the free app you use. Film songs will open there with one tap.</p><div class="menu">
+    <button data-act="setFullApp" data-app=""><span>?</span>Ask every time</button>
+    ${Object.keys(APPS).map(k=>`<button data-act="setFullApp" data-app="${k}"><span style="color:${APPS[k].color}">●</span>${APPS[k].name}${k===fullApp?" ✓":""}</button>`).join("")}</div>`);
+}
+function langSheet(first){
+  const L = myLangs || [];
+  openSheet(`<h3>${first ? "Welcome to Tarang 🎵" : "My languages"}</h3><p>${first ? "Which film songs do you like? You can change this later in Settings." : "Choose the languages for your home screen."}</p>
+    <div class="chips" style="flex-wrap:wrap;margin-bottom:16px">${Object.keys(FILM).map(l=>`<button class="chip ${L.includes(l)?"on":""}" data-act="togLang" data-l="${l}" style="padding:12px 18px;font-size:15px">${FILM[l].label}</button>`).join("")}</div>
+    <button class="btn" style="width:100%" data-act="saveLangs">${first ? "Start listening" : "Save"}</button>`);
+  if (!myLangs) myLangs = [];
+}
+function renderLangState(){
+  const ls = $("langState"); if (ls) ls.textContent = myLangsOrAll().map(l=>FILM[l].label).join(", ");
+  const fa = $("fullAppState"); if (fa) fa.textContent = fullApp && APPS[fullApp] ? APPS[fullApp].name : "Ask every time";
+}
+/* sharing */
+const APK_LINK = "https://github.com/salilibrahimckl-ops/music-app/releases/latest/download/Tarang.apk";
+function shareText(text){
+  if (N && N.share) nat("share", text);
+  else { nat("copy", text); toast("Link copied — paste it in WhatsApp"); }
+}
+function shareApp(){ shareText(`🎵 Tarang – free music app: new Malayalam, Tamil, Hindi & English film songs, live radio and free full songs, with no subscription.\n\nDownload for Android: ${APK_LINK}`); }
+function shareTrack(t){
+  if (!t) return;
+  const link = t.src==="film" ? APPS.ytm.url(filmQuery(t)) : (t.src==="radio" ? "" : "");
+  shareText(`🎵 ${t.title}${t.movie?" ("+t.movie+")":""} – ${t.artist||""}\n${link ? link+"\n" : ""}\nListen on Tarang: ${APK_LINK}`);
 }
 
 /* ================= recommendations ================= */
@@ -1095,6 +1326,11 @@ async function buildRecs(t){
     if (ca.length) sec.push({title:`More from ${t.creator}`, albums:ca});
     if (ya.length) sec.push({title:`Albums from ${t.year}`, albums:ya});
     auto = al;
+  } else if (t.src === "film"){
+    const [mv, langNew] = await Promise.all([ movieTracks(t).catch(()=>[]), t.flang ? filmLatest(t.flang).catch(()=>[]) : [] ]);
+    const a = uniq(mv, ex), b = uniq(langNew, ex);
+    if (a.length) sec.push({title: t.movie ? `More from ${t.movie}` : "From the same album", tracks:a});
+    if (b.length) sec.push({title:`More new ${FILM[t.flang].label} songs`, tracks:b.slice(0,20)});
   } else if (t.src === "radio"){
     const tag = (t.tags&&t.tags[0]) || "";
     const path = tag ? `stations/search?tag=${encodeURIComponent(tag)}&hidebroken=true&order=clickcount&reverse=true&limit=25`
@@ -1167,6 +1403,7 @@ async function songRadio(t){
   playTracks([t, ...r.auto.slice(0, 30)], 0);
 }
 function goArtist(t){
+  if (t.src === "film"){ openMovie(t); return; }
   if (t.src === "audius" && t.uid) openArtist(t.uid, t.artist);
   else if (t.src === "archive" && t.ident) openAlbum(t.ident, t.artist || "Album");
   else if (t.artist){ show("search"); $("q").value = t.artist; doSearch(); }
@@ -1190,9 +1427,11 @@ function trackMenu(t, plId){
   openSheet(`<div class="mtrack">${artHTML(t)}<div style="min-width:0"><div style="font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(t.title)}</div><div class="sub">${esc(t.artist||"")}</div></div></div>
   <div class="menu">
     ${radio ? "" : `<button data-act="mPlayNext"><span>⏭</span>Play next</button><button data-act="mQueue"><span>☰</span>Add to queue</button>`}
+    ${t.src==="film" ? `<button data-act="mFull"><span>▶</span>Play full song</button>` : ""}
     <button data-act="mAddPl"><span>＋</span>Add to playlist</button>
+    <button data-act="shareTrack"><span>↗</span>Share</button>
     <button data-act="mLike"><span>${lk?"♥":"♡"}</span>${lk ? "Remove from "+(radio?"saved stations":"Liked Songs") : (radio?"Save station":"Add to Liked Songs")}</button>
-    ${radio ? "" : `<button data-act="mRadio"><span>📻</span>Start song radio (similar songs)</button><button data-act="mArtist"><span>👤</span>${t.src==="archive"?"Go to album":"Go to artist"}</button>`}
+    ${radio ? "" : `<button data-act="mRadio"><span>📻</span>Start song radio (similar songs)</button><button data-act="mArtist"><span>👤</span>${t.src==="archive"?"Go to album":(t.src==="film"?"All songs from this film":"Go to artist")}</button>`}
     ${pl}
   </div>`);
 }
@@ -1260,8 +1499,10 @@ function deletePlaylist(id){ playlists = playlists.filter(p=>p.id!==id); savePls
 /* ================= start ================= */
 greet(); renderGenres(); renderLangs(); updateLibCounts(); renderRecentRow();
 $("verLine").textContent = "Check for updates";
+loadHomeFilm();
 loadTrending(); loadGenre(); loadDiscover(); loadIA();
 nat("ready");
+if (!myLangs) setTimeout(()=>langSheet(true), 400);
 setTimeout(checkCrash, 600);
 setTimeout(() => nat("checkUpdate", false), 2500);
 </script>
