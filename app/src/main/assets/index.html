@@ -4,6 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Tarang</title>
+<meta name="theme-color" content="#0B0B10">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Tarang">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="manifest" href="manifest.json">
 <style>
 :root{
   --bg:#0B0B10; --bg2:#15151E; --card:#1C1C28; --line:#272736;
@@ -17,7 +24,7 @@ input{font:inherit;color:inherit;-webkit-user-select:text;user-select:text}
 img{display:block}
 
 /* layout */
-#main{position:fixed;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:18px 16px 160px;overscroll-behavior:contain}
+#main{position:fixed;inset:0;padding-top:max(18px,env(safe-area-inset-top)) !important;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:18px 16px 160px;overscroll-behavior:contain}
 .view{display:none}.view.on{display:block}
 .page{position:fixed;inset:0;z-index:8;background:var(--bg);overflow-y:auto;padding:0 16px 160px;transform:translateX(100%);transition:transform .25s ease-out;will-change:transform}
 .page.on{transform:none}
@@ -87,13 +94,13 @@ h2{font-size:18px;font-weight:700;margin:24px 0 10px}
 .hq{font-size:10px;font-weight:800;border:1px solid var(--mut);color:var(--mut);padding:1px 5px;border-radius:4px;margin-right:6px;vertical-align:1px}
 
 /* nav */
-nav{position:fixed;left:0;right:0;bottom:0;background:linear-gradient(to top,var(--bg) 72%,rgba(11,11,16,0));display:flex;padding:10px 0 10px;z-index:7}
+nav{position:fixed;left:0;right:0;bottom:0;padding-bottom:max(10px,env(safe-area-inset-bottom)) !important;background:linear-gradient(to top,var(--bg) 72%,rgba(11,11,16,0));display:flex;padding:10px 0 10px;z-index:7}
 nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;color:var(--mut);font-weight:600;padding:4px 0}
 nav button svg{width:25px;height:25px;fill:currentColor}
 nav button.on{color:var(--tx)}
 
 /* mini player */
-#mini{position:fixed;left:8px;right:8px;bottom:66px;background:#2B2342;border-radius:12px;display:none;align-items:center;gap:8px;padding:6px 4px 6px 7px;z-index:9;overflow:hidden;box-shadow:0 6px 20px rgba(0,0,0,.4)}
+#mini{position:fixed;left:8px;right:8px;bottom:calc(66px + env(safe-area-inset-bottom));background:#2B2342;border-radius:12px;display:none;align-items:center;gap:8px;padding:6px 4px 6px 7px;z-index:9;overflow:hidden;box-shadow:0 6px 20px rgba(0,0,0,.4)}
 #mini.on{display:flex}
 #mini .art{width:44px;height:44px;border-radius:7px}
 #mini .meta{flex:1;min-width:0;padding:4px 0}
@@ -366,7 +373,7 @@ nav button.on{color:var(--tx)}
 
 <script>
 "use strict";
-const UI_VERSION = 10;
+const UI_VERSION = 11;
 /* ================= helpers ================= */
 const $ = id => document.getElementById(id);
 const AUD = "https://api.audius.co/v1";
@@ -388,6 +395,95 @@ let toastT;
 function toast(msg){ const t=$("toast"); t.textContent=msg; t.classList.add("on"); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove("on"),2200); }
 window.toast = toast;
 
+const IS_WEB = !window.Native;
+const IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+if (IS_WEB) window.Native = makeWebNative();
+function makeWebNative(){
+  const a = new Audio(); a.preload = "auto"; a.setAttribute("playsinline", "");
+  let q = [], idx = 0, shuffle = false, repeat = 0, errs = 0;
+  const cur = () => q[idx] || null;
+  function emit(){
+    const t = cur();
+    if (window.onNativeState) window.onNativeState({playing:!a.paused, buffering:!a.paused && a.readyState < 3,
+      pos:(a.currentTime||0)*1000, dur:isFinite(a.duration) ? a.duration*1000 : 0, index:idx, count:q.length,
+      id:t?t.id:"", title:t?t.title:"", artist:t?t.artist:"", art:t?t.art:"", shuffle, repeat});
+  }
+  function nextIndex(){
+    if (!q.length) return null;
+    if (shuffle && q.length > 1){ let n; do { n = Math.floor(Math.random()*q.length); } while (n === idx); return n; }
+    if (idx + 1 < q.length) return idx + 1;
+    return repeat === 2 ? 0 : null;
+  }
+  function setMS(t){
+    if (!("mediaSession" in navigator) || !t) return;
+    try {
+      navigator.mediaSession.metadata = new MediaMetadata({title:t.title||"", artist:t.artist||"", album:"Tarang",
+        artwork: t.art ? [{src:t.art, sizes:"512x512"}] : []});
+    } catch(e){}
+  }
+  function load(i, play=true){
+    if (!q.length) return;
+    idx = ((i % q.length) + q.length) % q.length;
+    const t = q[idx]; a.src = t.url; setMS(t);
+    if (play) a.play().catch(()=>{});
+    emit();
+  }
+  a.addEventListener("ended", () => {
+    if (repeat === 1){ a.currentTime = 0; a.play().catch(()=>{}); return; }
+    const n = nextIndex(); if (n !== null) load(n); else emit();
+  });
+  a.addEventListener("playing", () => { errs = 0; emit(); });
+  a.addEventListener("pause", emit);
+  a.addEventListener("error", () => {
+    if (!a.src) return;
+    errs++; if (window.toast) toast("That one could not play — skipping");
+    const n = nextIndex(); if (errs <= 5 && n !== null) load(n); else emit();
+  });
+  setInterval(emit, 700);
+  if ("mediaSession" in navigator){
+    const ms = navigator.mediaSession;
+    try {
+      ms.setActionHandler("play", () => a.play());
+      ms.setActionHandler("pause", () => a.pause());
+      ms.setActionHandler("nexttrack", () => { const n = nextIndex(); if (n !== null) load(n); });
+      ms.setActionHandler("previoustrack", () => { if (a.currentTime > 3) a.currentTime = 0; else load(idx - 1); });
+      ms.setActionHandler("seekto", d => { if (d && d.seekTime != null) a.currentTime = d.seekTime; });
+    } catch(e){}
+  }
+  const queueChanged = () => { if (window.onNativeQueue) window.onNativeQueue(q.map(t=>({id:t.id,title:t.title,artist:t.artist,art:t.art}))); };
+  return {
+    ready(){}, playQueue(json, i){ q = JSON.parse(json); load(i); queueChanged(); },
+    toggle(){ if (a.paused){ if (!a.src && q.length) load(idx); else a.play().catch(()=>{}); } else a.pause(); emit(); },
+    next(){ const n = nextIndex(); if (n !== null) load(n); else { a.currentTime = 0; } },
+    prev(){ if (a.currentTime > 3 || idx === 0) a.currentTime = 0; else load(idx - 1); },
+    jumpTo(i){ load(i); }, seek(ms){ try { a.currentTime = ms/1000; } catch(e){} },
+    setShuffle(b){ shuffle = !!b; }, setRepeat(m){ repeat = m; },
+    addToQueue(json){ const items = JSON.parse(json); if (!q.length){ q = items; load(0); } else q.push(...items); queueChanged(); },
+    playNext(json){ const items = JSON.parse(json); if (!q.length){ q = items; load(0); } else q.splice(idx+1, 0, ...items); queueChanged(); },
+    removeAt(i){ if (i === idx || i < 0 || i >= q.length) return; q.splice(i, 1); if (i < idx) idx--; queueChanged(); },
+    pickFiles(){
+      const inp = document.createElement("input"); inp.type = "file"; inp.accept = "audio/*"; inp.multiple = true;
+      inp.onchange = () => { const files = [...inp.files].map(f => { const u = URL.createObjectURL(f);
+        return {id:"web:"+f.name+":"+f.size, url:u, title:f.name.replace(/\.[^.]+$/,""), artist:"On this device", art:"", src:"local", temp:true}; });
+        if (window.onLocalFiles) window.onLocalFiles(files); };
+      inp.click();
+    },
+    openUrl(u){ window.open(u, "_blank"); },
+    openInApp(u, pkg){
+      if (pkg === "com.brave.browser" && IS_IOS){
+        const t0 = Date.now(); location.href = "brave://open-url?url=" + encodeURIComponent(u);
+        setTimeout(() => { if (Date.now() - t0 < 2500 && document.visibilityState === "visible") window.open(u, "_blank"); }, 1500);
+      } else window.open(u, "_blank");
+    },
+    share(text){
+      if (navigator.share) navigator.share({text}).catch(()=>{});
+      else { try { navigator.clipboard.writeText(text); toast("Link copied"); } catch(e){} }
+    },
+    copy(text){ try { navigator.clipboard.writeText(text); } catch(e){} },
+    appVersion(){ return "web"; }, uiVersion(){ return UI_VERSION; }, lastCrash(){ return ""; },
+    checkUpdate(manual){ if (manual) location.reload(); }, applyUiUpdate(){ location.reload(); }, installApk(){}
+  };
+}
 const N = window.Native || null;
 function nat(fn, ...a){ try { if (N && N[fn]) return N[fn](...a); } catch(e){ console.log(e); } }
 
@@ -414,7 +510,11 @@ async function cached(key, ttlMin, fetcher){
 async function rb(path){
   let last;
   for (const h of RB_HOSTS){
-    try { return await getJSON(`https://${h}.api.radio-browser.info/json/${path}`, 9000); } catch(e){ last=e; }
+    const pth = IS_WEB && path.includes("?") ? path + "&is_https=true" : path;
+    try {
+      const r = await getJSON(`https://${h}.api.radio-browser.info/json/${pth}`, 9000);
+      return IS_WEB ? r.filter(s => /^https:/.test(s.url_resolved || s.url || "")) : r;
+    } catch(e){ last=e; }
   }
   throw last;
 }
@@ -1046,13 +1146,13 @@ function removeItem(w, id){
 window.onLocalFiles = function(files){
   const ids = new Set(local.map(x=>x.id));
   const fresh = files.filter(f=>!ids.has(f.id));
-  local = [...local, ...fresh]; save("local", local);
+  local = [...local, ...fresh]; save("local", local.filter(x=>!x.temp));
   toast(fresh.length ? `Added ${fresh.length} file${fresh.length===1?"":"s"}` : "Already added");
   updateLibCounts(); openLib("local");
 };
 
 /* ================= settings & updates ================= */
-function versionText(){ return `App ${nat("appVersion") || "?"} · Screens ${UI_VERSION}`; }
+function versionText(){ return IS_WEB ? `Web version · Screens ${UI_VERSION}` : `App ${nat("appVersion") || "?"} · Screens ${UI_VERSION}`; }
 function openSettings(){ $("setVer").textContent = versionText(); $("autoState").textContent = autoplayOn?"On":"Off"; renderLangState(); openPage("setPage"); }
 let bannerAction = null;
 function showBanner(text, action){ $("bannerTxt").textContent = text; bannerAction = () => { $("banner").classList.remove("on"); action(); }; $("banner").classList.add("on"); }
@@ -1104,9 +1204,25 @@ let fullApp = "brave";
 let nfSeq = 0; const nfWait = {};
 window.__nf = (id, ok, body) => { const w = nfWait[id]; if (!w) return; delete nfWait[id]; ok ? w.res(body) : w.rej(new Error("native fetch failed")); };
 function nativeText(url){ return new Promise((res, rej) => { const id = "n"+(++nfSeq); nfWait[id] = {res, rej}; nat("fetchText", url, id); setTimeout(()=>{ if (nfWait[id]){ delete nfWait[id]; rej(new Error("timeout")); } }, 15000); }); }
+let jsonpSeq = 0;
+function jsonp(url){
+  return new Promise((res, rej) => {
+    const cb = "__jp" + (++jsonpSeq); const sc = document.createElement("script");
+    const done = () => { delete window[cb]; sc.remove(); };
+    window[cb] = d => { done(); res(d); };
+    sc.onerror = () => { done(); rej(new Error("jsonp failed")); };
+    sc.src = url + (url.includes("?") ? "&" : "?") + "callback=" + cb;
+    document.head.appendChild(sc);
+    setTimeout(() => { if (window[cb]){ done(); rej(new Error("timeout")); } }, 15000);
+  });
+}
 async function getJSONAny(url){
   try { return await getJSON(url, 12000); }
-  catch(e){ if (N && N.fetchText) return JSON.parse(await nativeText(url)); throw e; }
+  catch(e){
+    if (N && N.fetchText) return JSON.parse(await nativeText(url));
+    if (/itunes\.apple\.com/.test(url)) return jsonp(url);
+    throw e;
+  }
 }
 function cleanMovie(c){ return String(c||"").replace(/\s*[\(\[][^\)\]]*(soundtrack|motion picture|original|ost)[^\)\]]*[\)\]]/ig,"").replace(/\s*-\s*(single|ep)$/i,"").trim(); }
 function fromItunes(r, flang){
@@ -1129,7 +1245,14 @@ async function filmLatest(lang){
   return cached("film:"+lang, 360, async () => {
     const F = FILM[lang];
     if (F.rss){
-      const feed = await getJSONAny(`https://rss.marketingtools.apple.com/api/v2/${F.rss}/music/most-played/50/songs.json`);
+      let feed;
+      try { feed = await getJSONAny(`https://rss.marketingtools.apple.com/api/v2/${F.rss}/music/most-played/50/songs.json`); }
+      catch(e){
+        const all = (await Promise.all(["top hits","pop hits","new english songs"].map(t => itunesSearch(t, 50).catch(()=>[])))).flat();
+        const seen = new Set();
+        return all.filter(r => r.previewUrl && r.trackId && !seen.has(r.trackId) && seen.add(r.trackId))
+          .sort((x,y)=>String(y.releaseDate).localeCompare(String(x.releaseDate))).slice(0,50).map(r=>fromItunes(r, lang));
+      }
       const ids = ((feed.feed||{}).results||[]).map(x=>x.id).slice(0,50);
       if (!ids.length) return [];
       const lk = await getJSONAny(`https://itunes.apple.com/lookup?id=${ids.join(",")}&country=US&entity=song`);
@@ -1282,15 +1405,16 @@ function renderLangState(){
 }
 /* sharing */
 const APK_LINK = "https://github.com/salilibrahimckl-ops/music-app/releases/latest/download/Tarang.apk";
+const WEB_LINK = "https://salilibrahimckl-ops.github.io/music-app/";
 function shareText(text){
   if (N && N.share) nat("share", text);
   else { nat("copy", text); toast("Link copied — paste it in WhatsApp"); }
 }
-function shareApp(){ shareText(`🎵 Tarang – free music app: new Malayalam, Tamil, Hindi & English film songs, live radio and free full songs, with no subscription.\n\nDownload for Android: ${APK_LINK}`); }
+function shareApp(){ shareText(`🎵 Tarang – free music app: new Malayalam, Tamil, Hindi & English film songs, live radio and free full songs, with no subscription.\n\n📱 Android: ${APK_LINK}\n\n🍎 iPhone: open ${WEB_LINK} in Safari → Share → Add to Home Screen`); }
 function shareTrack(t){
   if (!t) return;
   const link = t.src==="film" ? APPS.brave.url(filmQuery(t)) : (t.src==="radio" ? "" : "");
-  shareText(`🎵 ${t.title}${t.movie?" ("+t.movie+")":""} – ${t.artist||""}\n${link ? link+"\n" : ""}\nListen on Tarang: ${APK_LINK}`);
+  shareText(`🎵 ${t.title}${t.movie?" ("+t.movie+")":""} – ${t.artist||""}\n${link ? link+"\n" : ""}\nListen on Tarang\n📱 Android: ${APK_LINK}\n🍎 iPhone: ${WEB_LINK}`);
 }
 
 /* ================= recommendations ================= */
@@ -1518,8 +1642,11 @@ loadHomeFilm();
 loadTrending(); loadGenre(); loadDiscover(); loadIA();
 nat("ready");
 if (!myLangs) setTimeout(()=>langSheet(true), 400);
-setTimeout(checkCrash, 600);
-setTimeout(() => nat("checkUpdate", false), 2500);
+if (!IS_WEB){ setTimeout(checkCrash, 600); setTimeout(() => nat("checkUpdate", false), 2500); }
+if (IS_WEB && IS_IOS && !navigator.standalone && !load("a2hsShown", false)){
+  save("a2hsShown", true);
+  setTimeout(()=>{ if (!sheetOpen()) openSheet(`<h3>Add Tarang to your Home Screen</h3><p>Tap the <b>Share</b> button in Safari, then <b>Add to Home Screen</b>. Tarang will open like a normal app.</p><button class="btn" style="width:100%" data-act="closeSheet">Got it</button>`); }, 1500);
+}
 </script>
 </body>
 </html>
