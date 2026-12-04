@@ -232,9 +232,9 @@ nav button.on{color:var(--tx)}
     </div>
     <div id="sRes" style="display:none">
 
-      <div id="sArtistsWrap"><h2>Artists</h2><div class="row" id="sArtists"></div></div>
-      <h2>Full songs <span class="sub" style="font-weight:500">· play here</span></h2><div class="list" id="sSongs"></div>
       <div id="sFilmWrap"><h2>Film &amp; popular songs <span class="sub" style="font-weight:500">· preview here, full song in Brave</span></h2><div class="list" id="sFilm"></div></div>
+      <h2>Full songs <span class="sub" style="font-weight:500">· play here</span></h2><div class="list" id="sSongs"></div>
+      <div id="sArtistsWrap"><h2>Artists</h2><div class="row" id="sArtists"></div></div>
       <div id="sAlbumsWrap"><h2>Albums &amp; concerts</h2><div class="row" id="sAlbums"></div></div>
       <h2>Radio stations</h2><div class="list" id="sRadio"></div>
     </div>
@@ -366,7 +366,7 @@ nav button.on{color:var(--tx)}
 
 <script>
 "use strict";
-const UI_VERSION = 9;
+const UI_VERSION = 10;
 /* ================= helpers ================= */
 const $ = id => document.getElementById(id);
 const AUD = "https://api.audius.co/v1";
